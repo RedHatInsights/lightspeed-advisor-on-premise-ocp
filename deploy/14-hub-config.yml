@@ -1,8 +1,8 @@
 apiVersion: policy.open-cluster-management.io/v1
 kind: Policy
 metadata:
-  name: insights-on-prem-hub-config
-  namespace: insights-on-prem
+  name: hub-config
+  namespace: lightspeed-advisor-self-managed
 spec:
   remediationAction: enforce
   disabled: false
@@ -12,7 +12,7 @@ spec:
         apiVersion: policy.open-cluster-management.io/v1
         kind: ConfigurationPolicy
         metadata:
-          name: insights-on-prem-mch-overrides
+          name: lightspeed-advisor-self-managed-mch-overrides
         spec:
           remediationAction: enforce
           severity: medium
@@ -36,7 +36,7 @@ spec:
                                 - name: client
                                   env:
                                     - name: CCX_SERVER
-                                      value: "https://insights-on-prem-proxy.insights-on-prem.svc.cluster.local:8443/api/v2"
+                                      value: "https://lightspeed-advisor-self-managed-proxy.lightspeed-advisor-self-managed.svc:8443/api/v2"
                                     - name: SSL_CERT_DIR
                                       value: "/var/run/secrets/kubernetes.io/serviceaccount"
 
@@ -45,7 +45,7 @@ spec:
         apiVersion: policy.open-cluster-management.io/v1
         kind: ConfigurationPolicy
         metadata:
-          name: insights-on-prem-proxy-netpol-hub
+          name: lightspeed-advisor-self-managed-proxy-netpol-hub
         spec:
           remediationAction: enforce
           severity: medium
@@ -55,12 +55,12 @@ spec:
                 apiVersion: networking.k8s.io/v1
                 kind: NetworkPolicy
                 metadata:
-                  name: insights-on-prem-proxy-hub
-                  namespace: insights-on-prem
+                  name: lightspeed-advisor-self-managed-proxy-hub
+                  namespace: lightspeed-advisor-self-managed
                 spec:
                   podSelector:
                     matchLabels:
-                      app: insights-on-prem-proxy
+                      app: lightspeed-advisor-self-managed-proxy
                   policyTypes:
                     - Ingress
                   ingress:
@@ -105,7 +105,7 @@ spec:
         apiVersion: policy.open-cluster-management.io/v1
         kind: ConfigurationPolicy
         metadata:
-          name: insights-on-prem-console-config
+          name: lightspeed-advisor-self-managed-console-config
         spec:
           remediationAction: enforce
           severity: medium
@@ -118,7 +118,7 @@ spec:
                   name: console-config
                   namespace: open-cluster-management
                 data:
-                  UPGRADE_RISKS_PREDICTION_URL: 'https://insights-on-prem-proxy.insights-on-prem.svc:8443/api/insights-results-aggregator/v2/upgrade-risks-prediction'
+                  UPGRADE_RISKS_PREDICTION_URL: 'https://lightspeed-advisor-self-managed-proxy.lightspeed-advisor-self-managed.svc:8443/api/insights-results-aggregator/v2/upgrade-risks-prediction'
 
     # --- MCE console URP setting ---
     # The MCE console reads settings from files in the console-mce-config
@@ -130,7 +130,7 @@ spec:
         apiVersion: policy.open-cluster-management.io/v1
         kind: ConfigurationPolicy
         metadata:
-          name: insights-on-prem-mce-console-config
+          name: lightspeed-advisor-self-managed-mce-console-config
         spec:
           remediationAction: enforce
           severity: medium
@@ -143,18 +143,18 @@ spec:
                   name: console-mce-config
                   namespace: multicluster-engine
                 data:
-                  UPGRADE_RISKS_PREDICTION_URL: 'https://insights-on-prem-proxy.insights-on-prem.svc:8443/api/insights-results-aggregator/v2/upgrade-risks-prediction'
+                  UPGRADE_RISKS_PREDICTION_URL: 'https://lightspeed-advisor-self-managed-proxy.lightspeed-advisor-self-managed.svc:8443/api/insights-results-aggregator/v2/upgrade-risks-prediction'
 ---
 apiVersion: policy.open-cluster-management.io/v1
 kind: PlacementBinding
 metadata:
-  name: insights-on-prem-hub-config
-  namespace: insights-on-prem
+  name: hub-config
+  namespace: lightspeed-advisor-self-managed
 placementRef:
-  name: insights-on-prem-hub-only
+  name: lightspeed-advisor-self-managed-hub-only
   apiGroup: cluster.open-cluster-management.io
   kind: Placement
 subjects:
-  - name: insights-on-prem-hub-config
+  - name: hub-config
     apiGroup: policy.open-cluster-management.io
     kind: Policy

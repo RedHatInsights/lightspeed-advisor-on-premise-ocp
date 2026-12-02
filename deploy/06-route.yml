@@ -1,8 +1,8 @@
 apiVersion: route.openshift.io/v1
 kind: Route
 metadata:
-  name: insights-on-prem
-  namespace: insights-on-prem
+  name: lightspeed-advisor-self-managed
+  namespace: lightspeed-advisor-self-managed
 spec:
   port:
     targetPort: https
@@ -10,4 +10,4 @@ spec:
     termination: passthrough
   to:
     kind: Service
-    name: insights-on-prem
+    name: lightspeed-advisor-self-managed

@@ -1,37 +1,37 @@
 apiVersion: addon.open-cluster-management.io/v1alpha1
 kind: AddOnTemplate
 metadata:
-  name: insights-on-prem-proxy
+  name: lightspeed-advisor-self-managed-proxy
 spec:
-  addonName: insights-on-prem-proxy
+  addonName: lightspeed-advisor-self-managed-proxy
   registration:
     - type: CustomSigner
       customSigner:
-        signerName: open-cluster-management.io/insights-on-prem-signer
+        signerName: open-cluster-management.io/lightspeed-advisor-signer
         subject:
           user: managed-cluster-observability
           groups:
-            - system:open-cluster-management:insights-on-prem-proxy
+            - system:open-cluster-management:lightspeed-advisor-self-managed-proxy
         signingCA:
-          namespace: insights-on-prem
-          name: insights-on-prem-client-ca
+          namespace: lightspeed-advisor-self-managed
+          name: lightspeed-advisor-self-managed-client-ca
   agentSpec:
     workload:
       manifests:
         - apiVersion: apps/v1
           kind: Deployment
           metadata:
-            name: insights-on-prem-proxy
-            namespace: insights-on-prem
+            name: lightspeed-advisor-self-managed-proxy
+            namespace: lightspeed-advisor-self-managed
           spec:
             replicas: 1
             selector:
               matchLabels:
-                app: insights-on-prem-proxy
+                app: lightspeed-advisor-self-managed-proxy
             template:
               metadata:
                 labels:
-                  app: insights-on-prem-proxy
+                  app: lightspeed-advisor-self-managed-proxy
               spec:
                 securityContext:
                   runAsNonRoot: true
@@ -52,8 +52,8 @@ spec:
                     args:
                       - |
                         cat /certs/server/tls.crt /certs/server/tls.key > /tmp/server.pem &&
-                        cat /managed/open-cluster-management.io-insights-on-prem-signer/tls.crt /managed/open-cluster-management.io-insights-on-prem-signer/tls.key > /tmp/client.pem &&
-                        sha256sum /certs/server/tls.crt /managed/open-cluster-management.io-insights-on-prem-signer/tls.crt /certs/hub-ca/ca-bundle.crt > /tmp/.cert-hash &&
+                        cat /managed/open-cluster-management.io-lightspeed-advisor-signer/tls.crt /managed/open-cluster-management.io-lightspeed-advisor-signer/tls.key > /tmp/client.pem &&
+                        sha256sum /certs/server/tls.crt /managed/open-cluster-management.io-lightspeed-advisor-signer/tls.crt /certs/hub-ca/ca-bundle.crt > /tmp/.cert-hash &&
                         haproxy -f /usr/local/etc/haproxy/haproxy.cfg
                     resources:
                       requests:
@@ -94,10 +94,10 @@ spec:
                     emptyDir: {}
                   - name: server-cert
                     secret:
-                      secretName: insights-on-prem-proxy-tls
+                      secretName: lightspeed-advisor-self-managed-proxy-tls
                   - name: hub-ca
                     configMap:
-                      name: insights-on-prem-proxy-hub-ca
+                      name: lightspeed-advisor-self-managed-proxy-hub-ca
                   - name: haproxy-config
                     configMap:
-                      name: insights-on-prem-proxy-config
+                      name: lightspeed-advisor-self-managed-proxy-config

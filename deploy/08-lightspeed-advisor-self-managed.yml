@@ -1,24 +1,24 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: insights-on-prem
-  namespace: insights-on-prem
+  name: lightspeed-advisor-self-managed
+  namespace: lightspeed-advisor-self-managed
 spec:
   replicas: 1
   template:
     metadata:
-      name: insights-on-prem
+      name: lightspeed-advisor-self-managed
       labels:
-        app: insights-on-prem
+        app: lightspeed-advisor-self-managed
     spec:
       terminationGracePeriodSeconds: 300
-      serviceAccountName: insights-on-prem
+      serviceAccountName: lightspeed-advisor-self-managed
       securityContext:
         runAsNonRoot: true
         seccompProfile:
           type: RuntimeDefault
       containers:
-      - name: insights-on-prem
+      - name: lightspeed-advisor-self-managed
         image: registry.redhat.io/lightspeed-services-acm/ocp-rules-rhel9:2026.09.08
         ports:
         - containerPort: 8443
@@ -60,38 +60,38 @@ spec:
         - name: MTLS_ENABLED
           value: "true"
         - name: POSTGRES_HOST
-          value: "insights-postgres"
+          value: "lightspeed-advisor-self-managed-postgres"
         - name: POSTGRES_PORT
           value: "5432"
         - name: POSTGRES_USER
           valueFrom:
             secretKeyRef:
-              name: insights-postgres
+              name: lightspeed-advisor-self-managed-postgres
               key: database-user
         - name: POSTGRES_PASSWORD
           valueFrom:
             secretKeyRef:
-              name: insights-postgres
+              name: lightspeed-advisor-self-managed-postgres
               key: database-password
         - name: POSTGRES_DB
           valueFrom:
             secretKeyRef:
-              name: insights-postgres
+              name: lightspeed-advisor-self-managed-postgres
               key: database-name
       volumes:
       - name: server-cert
         secret:
-          secretName: insights-on-prem-server-tls
+          secretName: lightspeed-advisor-self-managed-server-tls
       - name: client-ca
         secret:
-          secretName: insights-on-prem-client-ca
+          secretName: lightspeed-advisor-self-managed-client-ca
           items:
           - key: tls.crt
             path: ca.crt
       - name: tmp
         emptyDir: {}
       imagePullSecrets:
-      - name: ccxdev-insights-on-prem-pull-secret
+      - name: ccxdev-lightspeed-advisor-self-managed-pull-secret
   selector:
     matchLabels:
-      app: insights-on-prem
+      app: lightspeed-advisor-self-managed

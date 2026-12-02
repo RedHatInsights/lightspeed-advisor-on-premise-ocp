@@ -1,7 +1,7 @@
 apiVersion: addon.open-cluster-management.io/v1alpha1
 kind: ClusterManagementAddOn
 metadata:
-  name: insights-on-prem-proxy
+  name: lightspeed-advisor-self-managed-proxy
   annotations:
     addon.open-cluster-management.io/lifecycle: addon-manager
 spec:
@@ -9,18 +9,18 @@ spec:
     - group: addon.open-cluster-management.io
       resource: addontemplates
       defaultConfig:
-        name: insights-on-prem-proxy
+        name: lightspeed-advisor-self-managed-proxy
     - group: addon.open-cluster-management.io
       resource: addondeploymentconfigs
       defaultConfig:
-        name: insights-on-prem-proxy
-        namespace: insights-on-prem
+        name: lightspeed-advisor-self-managed-proxy
+        namespace: lightspeed-advisor-self-managed
   installStrategy:
     type: Placements
     placements:
       - name: all-managed-clusters
-        namespace: insights-on-prem
+        namespace: lightspeed-advisor-self-managed
         configs:
           - group: addon.open-cluster-management.io
             resource: addontemplates
-            name: insights-on-prem-proxy
+            name: lightspeed-advisor-self-managed-proxy
