@@ -31,8 +31,8 @@ spec:
 apiVersion: policy.open-cluster-management.io/v1
 kind: Policy
 metadata:
-  name: insights-on-prem-hub-certs
-  namespace: insights-on-prem
+  name: hub-certs
+  namespace: lightspeed-advisor-self-managed
 spec:
   remediationAction: enforce
   disabled: false
@@ -42,7 +42,7 @@ spec:
         apiVersion: policy.open-cluster-management.io/v1
         kind: ConfigurationPolicy
         metadata:
-          name: insights-on-prem-bootstrap-issuer
+          name: lightspeed-advisor-self-managed-bootstrap-issuer
         spec:
           remediationAction: enforce
           severity: medium
@@ -61,7 +61,7 @@ spec:
         apiVersion: policy.open-cluster-management.io/v1
         kind: ConfigurationPolicy
         metadata:
-          name: insights-on-prem-ca-certs
+          name: lightspeed-advisor-self-managed-ca-certs
         spec:
           remediationAction: enforce
           severity: medium
@@ -71,12 +71,12 @@ spec:
                 apiVersion: cert-manager.io/v1
                 kind: Certificate
                 metadata:
-                  name: insights-on-prem-server-ca
-                  namespace: insights-on-prem
+                  name: lightspeed-advisor-self-managed-server-ca
+                  namespace: lightspeed-advisor-self-managed
                 spec:
                   isCA: true
-                  secretName: insights-on-prem-server-ca
-                  commonName: insights-on-prem-server-ca
+                  secretName: lightspeed-advisor-self-managed-server-ca
+                  commonName: lightspeed-advisor-self-managed-server-ca
                   duration: 87600h
                   renewBefore: 8760h
                   privateKey:
@@ -90,12 +90,12 @@ spec:
                 apiVersion: cert-manager.io/v1
                 kind: Certificate
                 metadata:
-                  name: insights-on-prem-client-ca
-                  namespace: insights-on-prem
+                  name: lightspeed-advisor-self-managed-client-ca
+                  namespace: lightspeed-advisor-self-managed
                 spec:
                   isCA: true
-                  secretName: insights-on-prem-client-ca
-                  commonName: insights-on-prem-client-ca
+                  secretName: lightspeed-advisor-self-managed-client-ca
+                  commonName: lightspeed-advisor-self-managed-client-ca
                   duration: 87600h
                   renewBefore: 8760h
                   privateKey:
@@ -110,7 +110,7 @@ spec:
         apiVersion: policy.open-cluster-management.io/v1
         kind: ConfigurationPolicy
         metadata:
-          name: insights-on-prem-server-issuer
+          name: lightspeed-advisor-self-managed-server-issuer
         spec:
           remediationAction: enforce
           severity: medium
@@ -120,18 +120,18 @@ spec:
                 apiVersion: cert-manager.io/v1
                 kind: Issuer
                 metadata:
-                  name: insights-on-prem-server-issuer
-                  namespace: insights-on-prem
+                  name: lightspeed-advisor-self-managed-server-issuer
+                  namespace: lightspeed-advisor-self-managed
                 spec:
                   ca:
-                    secretName: insights-on-prem-server-ca
+                    secretName: lightspeed-advisor-self-managed-server-ca
 
     # --- Server leaf certificate with dynamic Route hostname SAN ---
     - objectDefinition:
         apiVersion: policy.open-cluster-management.io/v1
         kind: ConfigurationPolicy
         metadata:
-          name: insights-on-prem-server-cert
+          name: lightspeed-advisor-self-managed-server-cert
         spec:
           remediationAction: enforce
           severity: medium
@@ -141,24 +141,24 @@ spec:
                 apiVersion: cert-manager.io/v1
                 kind: Certificate
                 metadata:
-                  name: insights-on-prem-server-cert
-                  namespace: insights-on-prem
+                  name: lightspeed-advisor-self-managed-server-cert
+                  namespace: lightspeed-advisor-self-managed
                 spec:
-                  secretName: insights-on-prem-server-tls
+                  secretName: lightspeed-advisor-self-managed-server-tls
                   duration: 8760h
                   renewBefore: 720h
-                  commonName: insights-on-prem.insights-on-prem.svc
+                  commonName: lightspeed-advisor-self-managed
                   dnsNames:
-                    - insights-on-prem.insights-on-prem.svc
-                    - insights-on-prem.insights-on-prem.svc.cluster.local
-                    - {{ (lookup "route.openshift.io/v1" "Route" "insights-on-prem" "insights-on-prem").spec.host }}
+                    - lightspeed-advisor-self-managed.lightspeed-advisor-self-managed.svc
+                    - lightspeed-advisor-self-managed.lightspeed-advisor-self-managed.svc.cluster.local
+                    - {{ (lookup "route.openshift.io/v1" "Route" "lightspeed-advisor-self-managed" "lightspeed-advisor-self-managed").spec.host }}
                   privateKey:
                     algorithm: RSA
                     size: 2048
                   usages:
                     - server auth
                   issuerRef:
-                    name: insights-on-prem-server-issuer
+                    name: lightspeed-advisor-self-managed-server-issuer
                     kind: Issuer
 
     # --- Trigger rolling restart on cert renewal ---
@@ -171,20 +171,20 @@ spec:
         apiVersion: policy.open-cluster-management.io/v1
         kind: ConfigurationPolicy
         metadata:
-          name: insights-on-prem-cert-rollout
+          name: lightspeed-advisor-self-managed-cert-rollout
         spec:
           remediationAction: enforce
           severity: medium
           object-templates-raw: |
-            {{- $secret := (lookup "v1" "Secret" "insights-on-prem" "insights-on-prem-server-tls") }}
+            {{- $secret := (lookup "v1" "Secret" "lightspeed-advisor-self-managed" "lightspeed-advisor-self-managed-server-tls") }}
             {{- if $secret.data }}
             - complianceType: musthave
               objectDefinition:
                 apiVersion: apps/v1
                 kind: Deployment
                 metadata:
-                  name: insights-on-prem
-                  namespace: insights-on-prem
+                  name: lightspeed-advisor-self-managed
+                  namespace: lightspeed-advisor-self-managed
                 spec:
                   template:
                     metadata:
@@ -197,20 +197,20 @@ spec:
         apiVersion: policy.open-cluster-management.io/v1
         kind: ConfigurationPolicy
         metadata:
-          name: insights-on-prem-ca-sync
+          name: lightspeed-advisor-self-managed-ca-sync
         spec:
           remediationAction: enforce
           severity: medium
           object-templates-raw: |
-            {{- $ca := (lookup "v1" "Secret" "insights-on-prem" "insights-on-prem-server-ca") }}
+            {{- $ca := (lookup "v1" "Secret" "lightspeed-advisor-self-managed" "lightspeed-advisor-self-managed-server-ca") }}
             {{- if $ca.data }}
             - complianceType: musthave
               objectDefinition:
                 apiVersion: v1
                 kind: ConfigMap
                 metadata:
-                  name: insights-on-prem-hub-ca
-                  namespace: insights-on-prem
+                  name: lightspeed-advisor-self-managed-hub-ca
+                  namespace: lightspeed-advisor-self-managed
                 data:
                   ca-bundle.crt: |
                     {{ index $ca.data "tls.crt" | base64dec | autoindent }}
@@ -219,8 +219,8 @@ spec:
 apiVersion: cluster.open-cluster-management.io/v1beta1
 kind: Placement
 metadata:
-  name: insights-on-prem-hub-only
-  namespace: insights-on-prem
+  name: lightspeed-advisor-self-managed-hub-only
+  namespace: lightspeed-advisor-self-managed
 spec:
   predicates:
     - requiredClusterSelector:
@@ -231,13 +231,13 @@ spec:
 apiVersion: policy.open-cluster-management.io/v1
 kind: PlacementBinding
 metadata:
-  name: insights-on-prem-hub-certs
-  namespace: insights-on-prem
+  name: hub-certs
+  namespace: lightspeed-advisor-self-managed
 placementRef:
-  name: insights-on-prem-hub-only
+  name: lightspeed-advisor-self-managed-hub-only
   apiGroup: cluster.open-cluster-management.io
   kind: Placement
 subjects:
-  - name: insights-on-prem-hub-certs
+  - name: hub-certs
     apiGroup: policy.open-cluster-management.io
     kind: Policy
