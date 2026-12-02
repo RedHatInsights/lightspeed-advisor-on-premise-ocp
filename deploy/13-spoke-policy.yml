@@ -1,8 +1,8 @@
 apiVersion: policy.open-cluster-management.io/v1
 kind: Policy
 metadata:
-  name: insights-on-prem-proxy
-  namespace: insights-on-prem
+  name: managed-cluster-proxy
+  namespace: lightspeed-advisor-self-managed
 spec:
   remediationAction: enforce
   disabled: false
@@ -12,7 +12,7 @@ spec:
         apiVersion: policy.open-cluster-management.io/v1
         kind: ConfigurationPolicy
         metadata:
-          name: insights-on-prem-namespace
+          name: lightspeed-advisor-self-managed-namespace
         spec:
           remediationAction: enforce
           severity: medium
@@ -22,16 +22,16 @@ spec:
                 apiVersion: v1
                 kind: Namespace
                 metadata:
-                  name: insights-on-prem
+                  name: lightspeed-advisor-self-managed
                   labels:
-                    name: insights-on-prem
+                    name: lightspeed-advisor-self-managed
 
     # --- HAProxy ConfigMap ---
     - objectDefinition:
         apiVersion: policy.open-cluster-management.io/v1
         kind: ConfigurationPolicy
         metadata:
-          name: insights-on-prem-proxy-config
+          name: lightspeed-advisor-self-managed-proxy-config
         spec:
           remediationAction: enforce
           severity: medium
@@ -41,8 +41,8 @@ spec:
                 apiVersion: v1
                 kind: ConfigMap
                 metadata:
-                  name: insights-on-prem-proxy-config
-                  namespace: insights-on-prem
+                  name: lightspeed-advisor-self-managed-proxy-config
+                  namespace: lightspeed-advisor-self-managed
                 data:
                   haproxy.cfg: |
                     global
@@ -61,14 +61,14 @@ spec:
                         default_backend hub
 
                     backend hub
-                        server hub {{hub (lookup "route.openshift.io/v1" "Route" "insights-on-prem" "insights-on-prem").spec.host hub}}:443 ssl crt /tmp/client.pem ca-file /certs/hub-ca/ca-bundle.crt verify required verifyhost {{hub (lookup "route.openshift.io/v1" "Route" "insights-on-prem" "insights-on-prem").spec.host hub}} sni str({{hub (lookup "route.openshift.io/v1" "Route" "insights-on-prem" "insights-on-prem").spec.host hub}}) ssl-min-ver TLSv1.2
+                        server hub {{hub (lookup "route.openshift.io/v1" "Route" "lightspeed-advisor-self-managed" "lightspeed-advisor-self-managed").spec.host hub}}:443 ssl crt /tmp/client.pem ca-file /certs/hub-ca/ca-bundle.crt verify required verifyhost {{hub (lookup "route.openshift.io/v1" "Route" "lightspeed-advisor-self-managed" "lightspeed-advisor-self-managed").spec.host hub}} sni str({{hub (lookup "route.openshift.io/v1" "Route" "lightspeed-advisor-self-managed" "lightspeed-advisor-self-managed").spec.host hub}}) ssl-min-ver TLSv1.2
 
     # --- proxy Service ---
     - objectDefinition:
         apiVersion: policy.open-cluster-management.io/v1
         kind: ConfigurationPolicy
         metadata:
-          name: insights-on-prem-proxy-service
+          name: lightspeed-advisor-self-managed-proxy-service
         spec:
           remediationAction: enforce
           severity: medium
@@ -78,13 +78,13 @@ spec:
                 apiVersion: v1
                 kind: Service
                 metadata:
-                  name: insights-on-prem-proxy
-                  namespace: insights-on-prem
+                  name: lightspeed-advisor-self-managed-proxy
+                  namespace: lightspeed-advisor-self-managed
                   annotations:
-                    service.beta.openshift.io/serving-cert-secret-name: insights-on-prem-proxy-tls
+                    service.beta.openshift.io/serving-cert-secret-name: lightspeed-advisor-self-managed-proxy-tls
                 spec:
                   selector:
-                    app: insights-on-prem-proxy
+                    app: lightspeed-advisor-self-managed-proxy
                   ports:
                     - port: 8443
                       targetPort: 8443
@@ -96,7 +96,7 @@ spec:
         apiVersion: policy.open-cluster-management.io/v1
         kind: ConfigurationPolicy
         metadata:
-          name: insights-on-prem-proxy-hub-ca
+          name: lightspeed-advisor-self-managed-proxy-hub-ca
         spec:
           remediationAction: enforce
           severity: medium
@@ -106,18 +106,18 @@ spec:
                 apiVersion: v1
                 kind: ConfigMap
                 metadata:
-                  name: insights-on-prem-proxy-hub-ca
-                  namespace: insights-on-prem
+                  name: lightspeed-advisor-self-managed-proxy-hub-ca
+                  namespace: lightspeed-advisor-self-managed
                 data:
                   ca-bundle.crt: |
-                    {{hub fromConfigMap "insights-on-prem" "insights-on-prem-hub-ca" "ca-bundle.crt" | autoindent hub}}
+                    {{hub fromConfigMap "lightspeed-advisor-self-managed" "lightspeed-advisor-self-managed-hub-ca" "ca-bundle.crt" | autoindent hub}}
 
     # --- NetworkPolicy: only openshift-insights namespace can reach the proxy ---
     - objectDefinition:
         apiVersion: policy.open-cluster-management.io/v1
         kind: ConfigurationPolicy
         metadata:
-          name: insights-on-prem-proxy-netpol
+          name: lightspeed-advisor-self-managed-proxy-netpol
         spec:
           remediationAction: enforce
           severity: medium
@@ -127,12 +127,12 @@ spec:
                 apiVersion: networking.k8s.io/v1
                 kind: NetworkPolicy
                 metadata:
-                  name: insights-on-prem-proxy
-                  namespace: insights-on-prem
+                  name: lightspeed-advisor-self-managed-proxy
+                  namespace: lightspeed-advisor-self-managed
                 spec:
                   podSelector:
                     matchLabels:
-                      app: insights-on-prem-proxy
+                      app: lightspeed-advisor-self-managed-proxy
                   policyTypes:
                     - Ingress
                   ingress:
@@ -151,7 +151,7 @@ spec:
         apiVersion: policy.open-cluster-management.io/v1
         kind: ConfigurationPolicy
         metadata:
-          name: insights-on-prem-proxy-operator-config
+          name: lightspeed-advisor-self-managed-proxy-operator-config
         spec:
           remediationAction: enforce
           severity: medium
@@ -167,10 +167,10 @@ spec:
                 data:
                   config.yaml: |
                     dataReporting:
-                      uploadEndpoint: https://insights-on-prem-proxy.insights-on-prem.svc:8443/api/ingress/v1/upload
-                      downloadEndpoint: https://insights-on-prem-proxy.insights-on-prem.svc:8443/api/v2/cluster/%s/reports
-                      downloadEndpointTechPreview: https://insights-on-prem-proxy.insights-on-prem.svc:8443/api/v2/cluster/%s/request/%s/report
-                      processingStatusEndpoint: https://insights-on-prem-proxy.insights-on-prem.svc:8443/api/v2/cluster/%s/request/%s/status
+                      uploadEndpoint: https://lightspeed-advisor-self-managed-proxy.lightspeed-advisor-self-managed.svc:8443/api/ingress/v1/upload
+                      downloadEndpoint: https://lightspeed-advisor-self-managed-proxy.lightspeed-advisor-self-managed.svc:8443/api/v2/cluster/%s/reports
+                      downloadEndpointTechPreview: https://lightspeed-advisor-self-managed-proxy.lightspeed-advisor-self-managed.svc:8443/api/v2/cluster/%s/request/%s/report
+                      processingStatusEndpoint: https://lightspeed-advisor-self-managed-proxy.lightspeed-advisor-self-managed.svc:8443/api/v2/cluster/%s/request/%s/status
                       interval: 0h1m0s
                       CACert: |
                         {{ $serviceCA | autoindent }}
@@ -178,13 +178,13 @@ spec:
 apiVersion: policy.open-cluster-management.io/v1
 kind: PlacementBinding
 metadata:
-  name: insights-on-prem-proxy
-  namespace: insights-on-prem
+  name: managed-cluster-proxy
+  namespace: lightspeed-advisor-self-managed
 placementRef:
   name: all-managed-clusters
   apiGroup: cluster.open-cluster-management.io
   kind: Placement
 subjects:
-  - name: insights-on-prem-proxy
+  - name: managed-cluster-proxy
     apiGroup: policy.open-cluster-management.io
     kind: Policy

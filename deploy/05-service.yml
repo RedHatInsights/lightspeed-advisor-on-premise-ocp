@@ -1,11 +1,11 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: insights-on-prem
-  namespace: insights-on-prem
+  name: lightspeed-advisor-self-managed
+  namespace: lightspeed-advisor-self-managed
 spec:
   selector:
-    app: insights-on-prem
+    app: lightspeed-advisor-self-managed
   ports:
   - protocol: TCP
     port: 8443
