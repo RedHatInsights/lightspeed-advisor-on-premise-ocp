@@ -279,7 +279,7 @@ To trigger a sample Insights recommendation, at least one insights-core rule con
 oc apply -f tests/ui/webhook-trigger.yaml
 ```
 
-Depending on the frequency of archive uploads from Insights Operator (set to 1 minute by `deploy/14-hub-config.yml`, but default value is 2 hours), the recommendation and the `PolicyReport` should be created. You can verify either via ACM console, or with:
+Depending on the frequency of archive uploads from Insights Operator (default value is 2 hours), the recommendation and the `PolicyReport` should be created. You can verify either via ACM console, or with:
 
 ```bash
 oc get policyreport --all-namespaces
