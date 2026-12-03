@@ -80,11 +80,11 @@ This applies all manifests in `deploy/` to the cluster. It can take a while unti
 
 #### Secrets
 
-The postgres password is stored in the secret `insights-postgres` in the `insights-on-prem` namespace, defined in `deploy/03-postgres.yml`. Note that this is not the best practice, so please use the preferred method on your cluster to define the secret. We kept it there to make it easier to deploy the application without human intervention.
+The postgres password is stored in the secret `lightspeed-advisor-self-managed-postgres` in the `lightspeed-advisor-self-managed` namespace, defined in `deploy/03-postgres.yml`. Note that this is not the best practice, so please use the preferred method on your cluster to define the secret. We kept it there to make it easier to deploy the application without human intervention.
 
 #### Configuration
 
-The application is configured via environment variables set on the `insights-on-prem` deployment in the `insights-on-prem` namespace. The following variables can be tuned after deployment:
+The application is configured via environment variables set on the `lightspeed-advisor-self-managed` deployment in the `lightspeed-advisor-self-managed` namespace. The following variables can be tuned after deployment:
 
 | Variable                        | Default                                                                                 | Description                                                                 |
 | ------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
@@ -96,12 +96,12 @@ The application is configured via environment variables set on the `insights-on-
 | `THANOS_QUERY_LOOKBACK_MINUTES` | `60`                                                                                    | How far back to look when querying Thanos metrics                           |
 | `MTLS_ENABLED`                  | `true` (in-cluster)                                                                     | Whether the server uses mTLS on port 8443 instead of plain HTTP on 8000     |
 
-Database connection is configured through the `insights-postgres` secret (see [Secrets](#secrets) above). The variables `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` are all read from that secret in the default deployment manifests.
+Database connection is configured through the `lightspeed-advisor-self-managed-postgres` secret (see [Secrets](#secrets) above). The variables `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB` are all read from that secret in the default deployment manifests.
 
 To change a setting, patch the deployment:
 
 ```bash
-oc set env deployment/insights-on-prem -n insights-on-prem DB_RETENTION_HOURS=48
+oc set env deployment/lightspeed-advisor-self-managed -n lightspeed-advisor-self-managed DB_RETENTION_HOURS=48
 ```
 
 ### Verify Deployment
@@ -110,10 +110,10 @@ After manifests are applied, you can check that everything was properly deployed
 
 ```bash
 # Check pod status
-oc get pods -n insights-on-prem
+oc get pods -n lightspeed-advisor-self-managed
 
 # Check policy compliance (all should be Compliant)
-oc get policy -n insights-on-prem
+oc get policy -n lightspeed-advisor-self-managed
 
 # Verify insights-client and console env overrides via MCH
 oc get mch multiclusterhub -n open-cluster-management -o json | jq '.spec.overrides.components'
@@ -125,7 +125,7 @@ oc get configmap console-config -n open-cluster-management -o jsonpath='{.data.U
 oc get configmap console-mce-config -n multicluster-engine -o jsonpath='{.data.UPGRADE_RISKS_PREDICTION_URL}'
 
 # Check logs
-oc logs -f deployment/insights-on-prem -n insights-on-prem
+oc logs -f deployment/lightspeed-advisor-self-managed -n lightspeed-advisor-self-managed
 ```
 
 ## Viewing Results in the ACM Console
@@ -153,7 +153,7 @@ To view update-risk predictions served by **MCE console**, open **Infrastructure
 
 ### Verifying the ACM Console Consumes Lightspeed Advisor Self-Managed
 
-To confirm with that the console and client consume data from Lightspeed Advisor Self-Managed instead of console.redhat.com, login to ACM cluster and check that the following all point at `insights-on-prem-proxy.insights-on-prem.svc:8443`:
+To confirm with that the console and client consume data from Lightspeed Advisor Self-Managed instead of console.redhat.com, login to ACM cluster and check that the following all point at `lightspeed-advisor-self-managed-proxy.lightspeed-advisor-self-managed.svc:8443`:
 
 ```bash
 # insights-client upload URL (set via MCH overrides)
@@ -197,7 +197,7 @@ EOF
 The insights-operator detects the new CR, creates a Job in `openshift-insights`, and the Job:
 
 1. Runs all gatherers and writes an archive
-2. Uploads the archive to the on-prem service
+2. Uploads the archive to Lightspeed Advisor Self-Managed
 3. Polls the processing status endpoint until the archive is processed
 4. Logs success — the operator then fetches the report for the specific request ID
 
@@ -219,7 +219,7 @@ oc get datagather on-demand-test -o yaml
 The `DataGather` CR status conditions show the lifecycle:
 
 - `DataRecorded` — archive written to disk
-- `DataUploaded` — archive uploaded to the on-prem service
+- `DataUploaded` — archive uploaded to Lightspeed Advisor Self-Managed
 - `DataProcessed` — archive processed and results available
 
 ### Cleanup
@@ -256,10 +256,10 @@ The upgrade prediction service flags a cluster as at-risk when it detects two or
 oc apply -f tests/ui/critical-alerts.yaml
 ```
 
-The alerts need to reach Thanos before results appear (typically 2-5 minutes). By default the on-prem service queries Thanos at `now - 60 minutes`, so freshly fired alerts won't be visible. To query at the current timestamp instead:
+The alerts need to reach Thanos before results appear (typically 2-5 minutes). By default Lightspeed Advisor Self-Managed queries Thanos at `now - 60 minutes`, so freshly fired alerts won't be visible. To query at the current timestamp instead:
 
 ```bash
-oc set env deployment/insights-on-prem -n insights-on-prem THANOS_QUERY_LOOKBACK_MINUTES=0
+oc set env deployment/lightspeed-advisor-self-managed -n lightspeed-advisor-self-managed THANOS_QUERY_LOOKBACK_MINUTES=0
 ```
 
 After the alerts propagate, you should see one cluster not recommended for update in the ACM console.
@@ -268,7 +268,7 @@ To clean up the changes, run:
 
 ```bash
 oc delete prometheusrule insights-test-alerts -n openshift-monitoring
-oc set env deployment/insights-on-prem -n insights-on-prem THANOS_QUERY_LOOKBACK_MINUTES-
+oc set env deployment/lightspeed-advisor-self-managed -n lightspeed-advisor-self-managed THANOS_QUERY_LOOKBACK_MINUTES-
 ```
 
 ### Cluster recommendations
@@ -306,7 +306,7 @@ The system consists of hub-side components that process Insights data and per-cl
 
 ### Data Flow
 
-On each managed cluster, the **Insights Operator** (in `openshift-insights`) collects diagnostic archives and sends them to a local **HAProxy** instance (in `insights-on-prem`). HAProxy terminates the local TLS connection and forwards the archive to the hub's **Lightspeed Advisor Self-Managed** service through the **passthrough Route**, authenticating with a client certificate signed by the hub's client CA.
+On each managed cluster, the **Insights Operator** (in `openshift-insights`) collects diagnostic archives and sends them to a local **HAProxy** instance (in `lightspeed-advisor-self-managed`). HAProxy terminates the local TLS connection and forwards the archive to the hub's **Lightspeed Advisor Self-Managed** service through the **passthrough Route**, authenticating with a client certificate signed by the hub's client CA.
 
 On the hub, Lightspeed Advisor Self-Managed validates the client certificate, processes the archive using [insights-core](https://github.com/RedHatInsights/insights-core) rules, and stores results in **PostgreSQL**. The **Insights Client** (in `open-cluster-management`) then polls Lightspeed Advisor Self-Managed for processed results and creates `PolicyReport` custom resources, which surface as **cluster recommendations** in the ACM console.
 
@@ -334,12 +334,12 @@ cert-manager automatically renews the server-side certificates before expiry. Wh
 
 Lightspeed Advisor Self-Managed authenticates clients via mTLS client certificate verification. Since HAProxy is the only component that obtains a client certificate, it is the sole authorized client of the service. HAProxy itself is not exposed outside the cluster, but NetworkPolicies prevent unintended in-cluster traffic from reaching it.
 
-Two NetworkPolicies restrict ingress to the HAProxy proxy pod (`app: insights-on-prem-proxy`):
+Two NetworkPolicies restrict ingress to the HAProxy proxy pod (`app: lightspeed-advisor-self-managed-proxy`):
 
 | Policy | Deployed to | Allowed callers |
 | --- | --- | --- |
-| `insights-on-prem-proxy` (`13-spoke-policy.yml`) | All managed clusters (including hub) | All pods from `openshift-insights` (Insights Operator and its periodic gathering jobs) |
-| `insights-on-prem-proxy-hub` (`14-hub-config.yml`) | Hub only | Insights Client and ACM console from `open-cluster-management`, plus MCE console from `multicluster-engine` |
+| `lightspeed-advisor-self-managed-proxy` (`13-spoke-policy.yml`) | All managed clusters (including hub) | All pods from `openshift-insights` (Insights Operator and its periodic gathering jobs) |
+| `lightspeed-advisor-self-managed-proxy-hub` (`14-hub-config.yml`) | Hub only | Insights Client and ACM console from `open-cluster-management`, plus MCE console from `multicluster-engine` |
 
 On managed clusters only the first policy applies, so only the Insights Operator can reach HAProxy. On the hub both policies apply and Kubernetes unions their ingress rules, additionally allowing the Insights Client, ACM console, and MCE console.
 
@@ -354,7 +354,7 @@ The application deploys its own PostgreSQL database. Data older than 24 hours is
 docker compose exec postgres psql -U advisor -d lightspeed-advisor
 
 # In cluster
-oc exec -it deployment/insights-postgres -n insights-on-prem -- psql -U insights -d insights
+oc exec -it deployment/lightspeed-advisor-self-managed-postgres -n lightspeed-advisor-self-managed -- psql -U lightspeed_advisor -d lightspeed_advisor
 ```
 
 ## API Endpoints
