@@ -144,7 +144,7 @@ app = FastAPI(
 async def root():
     """Root endpoint for health check."""
     return {
-        "service": "insights-on-premise",
+        "service": "lightspeed-advisor-self-managed",
         "status": "running",
         "version": "1.0.0",
     }
