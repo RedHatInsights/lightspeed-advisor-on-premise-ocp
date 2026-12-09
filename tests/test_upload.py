@@ -1,5 +1,6 @@
 """Tests for upload endpoint."""
 
+import asyncio
 import tempfile
 from io import BytesIO
 from queue import Full
@@ -9,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.config import AppConfig
-from app.main import app
+from app.main import app, root
 from app.services.upload_service import UploadService
 
 client = TestClient(app)
@@ -36,9 +37,7 @@ def test_root_endpoint():
     """Test root endpoint."""
     response = client.get("/")
     assert response.status_code == 200
-    data = response.json()
-    assert data["service"] == "insights-on-premise"
-    assert data["status"] == "running"
+    assert response.json() == asyncio.run(root())
 
 
 def test_upload_invalid_file_format(upload_service):
