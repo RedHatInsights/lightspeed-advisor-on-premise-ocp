@@ -463,8 +463,8 @@ Konflux/Hermeto pip packages come from Red Hat's **Lightwell validated** index r
 Repo-specific credential use:
 
 - **Konflux/Hermeto builds** use the Tekton `netrc` workspace configured in
-  `.tekton/insights-on-prem-pull-request.yaml` and
-  `.tekton/insights-on-prem-push.yaml`.
+  `.tekton/lightspeed-advisor-self-managed-pull-request.yaml` and
+  `.tekton/lightspeed-advisor-self-managed-push.yaml`.
 - **Local lockfile regeneration** with `scripts/update_requirements.sh` needs a
   `.netrc` entry for `packages.redhat.com`. Local `podman build` does not need
   Lightwell credentials because the Dockerfile strips the private index URL and
