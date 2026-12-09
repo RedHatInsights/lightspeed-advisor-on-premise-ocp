@@ -2,7 +2,7 @@
 # populate-sample-data.sh - Populates a cluster with sample data so you can validate
 # that the Insights sections in the ACM fleet overview UI work correctly.
 #
-# Prerequisites: oc apply -f deploy/ must have been run first (on-prem service + insights-client configured).
+# Prerequisites: oc apply -f deploy/ must have been run first (self-managed service + insights-client configured).
 #
 # Results are visible at: https://<your-cluster>/multicloud/home/overview
 
@@ -12,7 +12,7 @@ SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 MANIFESTS_DIR="$SCRIPT_DIR/tests/ui"
 CLUSTER_ID=$(oc get clusterversion version -o jsonpath='{.spec.clusterID}')
 
-echo "=== Insights On-Premise Sample Data Setup ==="
+echo "=== Lightspeed Advisor Self-Managed Sample Data Setup ==="
 echo "Cluster ID: $CLUSTER_ID"
 echo ""
 
@@ -38,14 +38,14 @@ oc apply -f "$MANIFESTS_DIR/critical-alerts.yaml"
 
 # ---------------------------------------------------------------------------
 echo ""
-echo "3. Configuring on-prem service to query current Thanos data..."
+echo "3. Configuring self-managed service to query current Thanos data..."
 # ---------------------------------------------------------------------------
-# By default the on-prem service queries Thanos at (now - 60 minutes) as a point-in-time
+# By default the self-managed service queries Thanos at (now - 60 minutes) as a point-in-time
 # query, so freshly fired alerts wouldn't be visible. Setting to 0 queries the current
 # timestamp so new alerts are picked up immediately. This does NOT cause constant Thanos
 # requests — it only affects the timestamp used when /upgrade-risks-prediction is called.
-oc set env deployment/insights-on-prem -n insights-on-prem THANOS_QUERY_LOOKBACK_MINUTES=0
-oc rollout status deployment/insights-on-prem -n insights-on-prem --timeout=60s
+oc set env deployment/lightspeed-advisor-self-managed -n lightspeed-advisor-self-managed THANOS_QUERY_LOOKBACK_MINUTES=0
+oc rollout status deployment/lightspeed-advisor-self-managed -n lightspeed-advisor-self-managed --timeout=60s
 
 # ---------------------------------------------------------------------------
 echo ""
@@ -55,7 +55,7 @@ for _ in $(seq 1 10); do
   # The token is read *inside* the pod ($(cat ...) runs in the pod because the
   # sh -c argument is single-quoted). This keeps the token out of the oc exec
   # argv, which would otherwise be recorded in the Kubernetes API audit log.
-  COUNT=$(oc exec deployment/insights-on-prem -n insights-on-prem -- sh -c \
+  COUNT=$(oc exec deployment/lightspeed-advisor-self-managed -n lightspeed-advisor-self-managed -- sh -c \
     'curl -sk -H "Authorization: Bearer $(cat /var/run/secrets/kubernetes.io/serviceaccount/token)" \
      "https://rbac-query-proxy.open-cluster-management-observability.svc.cluster.local:8443/api/v1/query" \
      --data-urlencode "query=ALERTS{alertname=~\"InsightsTest.*\"}" 2>/dev/null' | \
@@ -69,7 +69,7 @@ done
 echo ""
 echo "5. Verifying URP data via HAProxy proxy..."
 # ---------------------------------------------------------------------------
-URP_RESULT=$(oc exec deployment/insights-on-prem-proxy -n insights-on-prem -c haproxy -- \
+URP_RESULT=$(oc exec deployment/lightspeed-advisor-self-managed-proxy -n lightspeed-advisor-self-managed -c haproxy -- \
   curl -sk -X POST "https://localhost:8443/api/insights-results-aggregator/v2/upgrade-risks-prediction" \
   -H 'Content-Type: application/json' \
   -d "{\"clusters\": [\"$CLUSTER_ID\"]}" 2>/dev/null)
@@ -99,6 +99,6 @@ echo "To clean up:"
 echo "  oc delete validatingwebhookconfiguration insights-test-webhook"
 echo "  oc patch configs.samples.operator.openshift.io cluster --type merge -p '{\"spec\":{\"managementState\":\"Managed\"}}'"
 echo "  oc delete prometheusrule insights-test-alerts -n openshift-monitoring"
-echo "  oc set env deployment/insights-on-prem -n insights-on-prem THANOS_QUERY_LOOKBACK_MINUTES-"
+echo "  oc set env deployment/lightspeed-advisor-self-managed -n lightspeed-advisor-self-managed THANOS_QUERY_LOOKBACK_MINUTES-"
 
 [ "$FAIL" -eq 0 ] || exit 1
