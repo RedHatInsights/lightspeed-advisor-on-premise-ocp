@@ -1,4 +1,4 @@
-"""FastAPI application for Insights On Premise."""
+"""FastAPI application for Lightspeed Advisor Self-Managed."""
 
 import asyncio
 import contextlib
@@ -133,8 +133,8 @@ async def _cleanup_old_records(session_factory, config):
 
 # Create FastAPI app
 app = FastAPI(
-    title="Insights On-Premise",
-    description="Red Hat Insights archive processing for on-premise deployment",
+    title="Lightspeed Advisor Self-Managed",
+    description="Red Hat Insights archive processing for self-managed deployment",
     version="1.0.0",
     lifespan=lifespan,
 )

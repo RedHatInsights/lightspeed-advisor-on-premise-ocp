@@ -1,1 +1,1 @@
-"""Insights On-Premise Application Package."""
+"""Lightspeed Advisor Self-Managed application package."""

@@ -1,4 +1,4 @@
-"""Database models for Insights On Premise."""
+"""Database models for Lightspeed Advisor Self-Managed."""
 
 from datetime import datetime, timezone
 
