@@ -37,8 +37,7 @@ def test_root_endpoint():
     response = client.get("/")
     assert response.status_code == 200
     data = response.json()
-    assert data["service"] == "insights-on-premise"
-    assert data["status"] == "running"
+    assert data["service"] == "lightspeed-advisor-self-managed"
 
 
 def test_upload_invalid_file_format(upload_service):

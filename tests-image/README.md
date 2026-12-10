@@ -1,15 +1,13 @@
 # Test Infrastructure
 
-This directory contains the test runtime image and test suites for insights-on-prem.
+This directory contains the test runtime image and test suites for Lightspeed Advisor Self-Managed.
 
 ## Directory Structure
 
 ```
-tests/
+tests-image/
 ├── Dockerfile         # Test runtime image (all deps, no test code)
-├── requirements.txt   # Python test dependencies
-├── integration/       # Integration tests
-└── e2e/               # End-to-end tests
+└── requirements.txt   # Python test dependencies
 ```
 
 ## Test Runtime Image
@@ -22,15 +20,15 @@ The `oc` CLI is baked into the image.
 
 The test image has two Tekton pipelines in `.tekton/`:
 
-- **`insights-on-prem-tests-push.yaml`** -- Builds and pushes the image on merge to `main`. Only triggers when `tests/Dockerfile` or `tests/requirements.txt` change.
-- **`insights-on-prem-tests-pull-request.yaml`** -- Build validation only. Verifies the Dockerfile builds successfully on PRs but the resulting image is not used for testing. Security scans are skipped. Only triggers when `tests/Dockerfile` or `tests/requirements.txt` change.
+- **`lightspeed-advisor-self-managed-tests-push.yaml`** -- Builds and pushes the image on merge to `main`. Only triggers when `tests-image/Dockerfile` or `tests-image/requirements.txt` change.
+- **`lightspeed-advisor-self-managed-tests-pull-request.yaml`** -- Build validation only. Verifies the Dockerfile builds successfully on PRs but the resulting image is not used for testing. Security scans are skipped. Only triggers when `tests-image/Dockerfile` or `tests-image/requirements.txt` change.
 
 ### Image Location
 
 The image is private and hosted at:
 
 ```
-quay.io/ccxdev/insights-on-prem-tests:latest
+quay.io/ccxdev/lightspeed-advisor-self-managed-tests:latest
 ```
 
 The repository is managed directly in the `ccxdev` Quay org (not via Konflux ImageRepository/Component CRs, to avoid SNAPSHOT coordination issues). Push credentials are stored as a `dockerconfigjson` Secret in the `obsint-processing-tenant` namespace, linked to the pipeline service account.

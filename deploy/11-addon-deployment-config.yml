@@ -1,7 +1,7 @@
 apiVersion: addon.open-cluster-management.io/v1alpha1
 kind: AddOnDeploymentConfig
 metadata:
-  name: insights-on-prem-proxy
-  namespace: insights-on-prem
+  name: lightspeed-advisor-self-managed-proxy
+  namespace: lightspeed-advisor-self-managed
 spec:
-  agentInstallNamespace: insights-on-prem
+  agentInstallNamespace: lightspeed-advisor-self-managed
