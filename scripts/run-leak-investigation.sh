@@ -57,7 +57,7 @@ set -euo pipefail
 #   CONTAINER_IMAGE=localhost/insights-advisor:leak-test
 #   CONTAINER_NAME=insights-leak-investigation
 #   CONTAINER_BUILD=true           # set to false (or pass --no-build) to reuse an existing image
-#   POSTGRES_CONTAINER_NAME=insights-postgres  # used to auto-discover and join
+#   POSTGRES_CONTAINER_NAME=advisor-postgres  # used to auto-discover and join
 #                                   # its podman network for direct container-
 #                                   # to-container DB connectivity (preferred;
 #                                   # avoids the slirp4netns NAT path, which is
@@ -67,9 +67,9 @@ set -euo pipefail
 #                                   # if the postgres container/network can't be
 #                                   # found
 #   POSTGRES_PORT=5432
-#   POSTGRES_DB=insights
-#   POSTGRES_USER=insights
-#   POSTGRES_PASSWORD=insights
+#   POSTGRES_DB=lightspeed-advisor
+#   POSTGRES_USER=advisor
+#   POSTGRES_PASSWORD=advisor
 #   CONTAINER_QUIET_SQL_LOG=true    # Mount a patched config.yml that lowers the
 #                                   # "sqlalchemy.engine" logger from DEBUG to WARNING.
 #                                   # config.yml's default DEBUG level makes SQLAlchemy
@@ -269,14 +269,14 @@ CONTAINER_BUILD="${CONTAINER_BUILD:-true}"
 # CONTAINER_NETWORK explicitly to skip discovery. If discovery fails (e.g. the
 # postgres container isn't found), falls back to the host-gateway/NAT approach
 # with POSTGRES_HOST_FOR_CONTAINER, which only exists for that fallback case.
-POSTGRES_CONTAINER_NAME="${POSTGRES_CONTAINER_NAME:-insights-postgres}"
+POSTGRES_CONTAINER_NAME="${POSTGRES_CONTAINER_NAME:-advisor-postgres}"
 CONTAINER_NETWORK="${CONTAINER_NETWORK:-}"
 POSTGRES_HOST_FOR_CONTAINER="${POSTGRES_HOST_FOR_CONTAINER:-host.containers.internal}"
 CONTAINER_QUIET_SQL_LOG="${CONTAINER_QUIET_SQL_LOG:-true}"
 POSTGRES_PORT="${POSTGRES_PORT:-5432}"
-POSTGRES_DB="${POSTGRES_DB:-insights}"
-POSTGRES_USER="${POSTGRES_USER:-insights}"
-POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-insights}"
+POSTGRES_DB="${POSTGRES_DB:-lightspeed-advisor}"
+POSTGRES_USER="${POSTGRES_USER:-advisor}"
+POSTGRES_PASSWORD="${POSTGRES_PASSWORD:-advisor}"
 
 parse_args "$@"
 
