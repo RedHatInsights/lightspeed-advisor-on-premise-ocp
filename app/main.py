@@ -8,7 +8,7 @@ import os
 import ssl
 import uuid
 from contextlib import asynccontextmanager
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import uvicorn
 from fastapi import (
@@ -106,9 +106,7 @@ async def _cleanup_old_records(session_factory, config):
     while True:
         db = session_factory()
         try:
-            cutoff = datetime.now(timezone.utc) - timedelta(
-                hours=config.db_retention_hours
-            )
+            cutoff = datetime.now(UTC) - timedelta(hours=config.db_retention_hours)
             for model, label in [
                 (Report, "reports"),
                 (RuleHit, "rule hits"),
@@ -315,9 +313,7 @@ async def upgrade_risks_prediction_batch(
                 prediction_status="ok",
                 upgrade_recommended=result.upgrade_recommended,
                 upgrade_risks_predictors=result.upgrade_risks_predictors,
-                last_checked_at=datetime.now(timezone.utc).strftime(
-                    "%Y-%m-%dT%H:%M:%SZ"
-                ),
+                last_checked_at=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
             )
         except Exception:
             logger.exception(

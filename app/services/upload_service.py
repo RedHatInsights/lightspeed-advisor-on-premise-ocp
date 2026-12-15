@@ -4,7 +4,7 @@ import contextlib
 import logging
 import os
 import tempfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from queue import Full
 
 from fastapi import UploadFile
@@ -126,5 +126,5 @@ class UploadService:
         return UploadResponse(
             request_id=request_id,
             status="accepted",
-            uploaded_at=datetime.now(timezone.utc),
+            uploaded_at=datetime.now(UTC),
         )

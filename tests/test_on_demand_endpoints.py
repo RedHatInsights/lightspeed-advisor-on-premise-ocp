@@ -1,7 +1,7 @@
 """Tests for on-demand gathering endpoints."""
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import MagicMock
 
 import pytest
@@ -141,18 +141,18 @@ def test_cleanup_removes_old_request_reports(database):
         request_id=OLD_REQUEST_ID,
         cluster_id=CLUSTER_ID,
         report="[]",
-        created_at=datetime.now(timezone.utc) - timedelta(hours=48),
+        created_at=datetime.now(UTC) - timedelta(hours=48),
     )
     recent_record = RequestReport(
         request_id=REQUEST_ID,
         cluster_id=CLUSTER_ID,
         report="[]",
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
     )
     database.add_all([old_record, recent_record])
     database.commit()
 
-    cutoff = datetime.now(timezone.utc) - timedelta(hours=24)
+    cutoff = datetime.now(UTC) - timedelta(hours=24)
     deleted = RequestReport.delete_older_than(database, cutoff)
     database.commit()
 
