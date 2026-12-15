@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import gzip
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import click
@@ -56,7 +56,7 @@ def load_completions_utc(app_log: Path) -> list[float]:
             match = pattern.match(line)
             if match:
                 dt = datetime.strptime(match.group(1), "%Y-%m-%d %H:%M:%S,%f")
-                dt = dt.replace(tzinfo=timezone.utc)
+                dt = dt.replace(tzinfo=UTC)
                 out.append(dt.timestamp())
     out.sort()
     return out

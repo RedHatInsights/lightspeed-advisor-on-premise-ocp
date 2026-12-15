@@ -1,7 +1,7 @@
 """Tests for ReportService."""
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import Mock
 
 import pytest
@@ -235,7 +235,7 @@ def test_get_cluster_report_v2_timestamps(database, report_service):
 
 def test_report_cleanup_removes_old_records(database):
     """Test that Report.delete_older_than removes stale clusters."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     database.add(
         Report(
             cluster="old-cluster",
@@ -264,7 +264,7 @@ def test_report_cleanup_removes_old_records(database):
 
 def test_rule_hit_cleanup_removes_old_records(database):
     """Test that RuleHit.delete_older_than removes stale rule hits."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     database.add(
         RuleHit(
             cluster_id="c1",

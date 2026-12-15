@@ -2,7 +2,7 @@
 
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from io import StringIO
 from pathlib import Path
 
@@ -239,7 +239,7 @@ class ProcessorService:
             report_data = {
                 "cluster_id": cluster_id,
                 "rule_count": len(rule_hits),
-                "processed_at": datetime.now(timezone.utc).isoformat(),
+                "processed_at": datetime.now(UTC).isoformat(),
                 "results": results_json,
             }
 
@@ -247,7 +247,7 @@ class ProcessorService:
                 db,
                 cluster=cluster_id,
                 report=json.dumps(report_data),
-                gathered_at=datetime.now(timezone.utc),
+                gathered_at=datetime.now(UTC),
             )
 
             # Replace all rule hits for this cluster atomically
